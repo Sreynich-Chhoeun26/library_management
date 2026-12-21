@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en" data-bs-theme="dark">
+<head>
+    <title>View Book Details</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body { background-color: var(--bs-body-bg); }
+    </style>
+</head>
+<body class="d-flex align-items-center justify-content-center vh-100">
+
+<div class="container" style="max-width: 600px;">
+    <div class="card shadow-lg border-0">
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+            <h4 class="mb-0"><i class="fas fa-book-open me-2"></i>Book Details</h4>
+            <a th:href="@{/dashboard}" class="btn btn-sm btn-light text-primary fw-bold">
+                <i class="fas fa-arrow-left me-1"></i> Back
+            </a>
+        </div>
+        <div class="card-body p-5">
+            <div class="text-center mb-4">
+                <i class="fas fa-book fa-4x text-muted mb-3"></i>
+                <h2 class="fw-bold" th:text="${book.title}">Book Title</h2>
+                <p class="text-muted fs-5" th:text="${book.author}">Author Name</p>
+            </div>
+
+            <ul class="list-group list-group-flush mb-4">
+                <li class="list-group-item d-flex justify-content-between align-items-center bg-transparent">
+                    <span class="text-muted"><i class="fas fa-barcode me-2"></i>ISBN</span>
+                    <span class="fw-bold" th:text="${book.isbn}">123456789</span>
+                </li>
+                <li class="list-group-item d-flex justify-content-between align-items-center bg-transparent">
+                    <span class="text-muted"><i class="fas fa-layer-group me-2"></i>Quantity Available</span>
+                    <span class="badge bg-primary rounded-pill fs-6" th:text="${book.quantity}">5</span>
+                </li>
+                <li class="list-group-item d-flex justify-content-between align-items-center bg-transparent">
+                    <span class="text-muted"><i class="fas fa-hashtag me-2"></i>System ID</span>
+                    <span class="text-muted" th:text="${book.id}">1</span>
+                </li>
+            </ul>
+
+            <div class="d-grid gap-2">
+                <a th:href="@{/books/edit/{id}(id=${book.id})}" class="btn btn-warning fw-bold">
+                    <i class="fas fa-edit me-2"></i>Edit this Book
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

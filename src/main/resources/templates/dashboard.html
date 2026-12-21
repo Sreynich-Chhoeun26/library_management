@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en" data-bs-theme="dark">
+<head>
+    <title>Library Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            min-height: 100vh;
+            display: flex;
+            background-color: var(--bs-body-bg);
+            transition: background-color 0.3s;
+        }
+
+        /* Sidebar Styling */
+        .sidebar {
+            width: 260px;
+            background: var(--bs-tertiary-bg);
+            border-right: 1px solid var(--bs-border-color);
+            padding: 20px;
+            height: 100vh;
+            position: fixed;
+            top: 0; left: 0;
+            overflow-y: auto;
+            z-index: 1000;
+            transition: all 0.3s;
+        }
+
+        .sidebar a {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            color: var(--bs-body-color);
+            text-decoration: none;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+
+        .sidebar a:hover {
+            background-color: var(--bs-secondary-bg);
+        }
+
+        .sidebar a.active {
+            background-color: var(--bs-primary);
+            color: white;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        /* Main Content Styling */
+        .main-content {
+            margin-left: 260px;
+            padding: 30px;
+            width: 100%;
+        }
+
+        /* Profile Avatar */
+        .avatar-circle {
+            width: 35px;
+            height: 35px;
+            background-color: var(--bs-primary);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        /* Smooth Fade Animation */
+        .fade-in { animation: fadeIn 0.4s ease-in-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="sidebar d-flex flex-column">
+    <div class="d-flex align-items-center mb-5 px-2">
+        <i class="fas fa-book-reader text-primary fa-2x me-3"></i>
+        <h4 class="fw-bold mb-0">Library<span class="text-primary">OS</span></h4>
+    </div>
+
+    <nav class="flex-grow-1">
+        <a onclick="showSection('overview')" id="link-overview" class="active"><i class="fas fa-home me-3"></i> Overview</a>
+        <a onclick="showSection('books')" id="link-books"><i class="fas fa-book me-3"></i> Books</a>
+        <a onclick="showSection('members')" id="link-members"><i class="fas fa-users me-3"></i> Members</a>
+        <a onclick="showSection('issue')" id="link-issue"><i class="fas fa-hand-holding me-3"></i> Issue Book</a>
+        <a onclick="showSection('history')" id="link-history"><i class="fas fa-history me-3"></i> History</a>
+    </nav>
+
+    <div class="mt-auto pt-3 border-top">
+        <small class="text-muted ps-2">BIU403 V1.0</small>
+    </div>
+</div>
+
+<div class="main-content">
+
+    <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="fas fa-check-circle me-2"></i>
+        <span th:text="${success}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+
+    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="fas fa-exclamation-circle me-2"></i>
+        <span th:text="${error}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mb-5">
+        <div>
+            <h2 id="page-title" class="fw-bold mb-0">Dashboard Overview</h2>
+            <p class="text-muted mb-0">Welcome back to the management portal.</p>
+        </div>
+
+        <div class="d-flex align-items-center gap-3">
+            <button class="btn btn-outline-secondary rounded-circle" style="width: 40px; height: 40px;" onclick="toggleTheme()" title="Toggle Theme">
+                <i class="fas fa-moon" id="themeIcon"></i>
+            </button>
+
+            <div class="dropdown">
+                <a href="#" class="d-flex align-items-center text-decoration-none dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                    <div class="avatar-circle me-2">A</div>
+                    <span class="fw-bold text-body" th:text="${username}">Admin</span>
+                </a>
+                <ul class="dropdown-menu dropdown-menu-end shadow">
+                    <li><h6 class="dropdown-header">Signed in as <span th:text="${username}">User</span></h6></li>
+
+                    <li>
+                        <a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#adminProfileModal">
+                            <i class="fas fa-user-shield me-2"></i> View Admin Details
+                        </a>
+                    </li>
+
+                    <li><hr class="dropdown-divider"></li>
+                    <li>
+                        <form th:action="@{/logout}" method="post" class="px-0">
+                            <button class="dropdown-item text-danger"><i class="fas fa-sign-out-alt me-2"></i> Logout</button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div id="section-overview" class="content-section fade-in">
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card bg-primary text-white border-0 shadow-sm h-100">
+                    <div class="card-body p-4">
+                        <h5 class="opacity-75">Total Books</h5>
+                        <h2 class="display-6 fw-bold" th:text="${totalBooks}">0</h2>
+                        <i class="fas fa-book fa-3x position-absolute end-0 top-0 m-3 opacity-25"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card bg-success text-white border-0 shadow-sm h-100">
+                    <div class="card-body p-4">
+                        <h5 class="opacity-75">Active Members</h5>
+                        <h2 class="display-6 fw-bold" th:text="${activeMembers}">0</h2>
+                        <i class="fas fa-users fa-3x position-absolute end-0 top-0 m-3 opacity-25"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card bg-warning text-dark border-0 shadow-sm h-100">
+                    <div class="card-body p-4">
+                        <h5 class="opacity-75">Issued Books</h5>
+                        <h2 class="display-6 fw-bold" th:text="${activeIssues}">0</h2>
+                        <i class="fas fa-hand-holding fa-3x position-absolute end-0 top-0 m-3 opacity-25"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card shadow-sm border-0">
+                    <div class="card-header bg-body-tertiary">
+                        <h5 class="mb-0"><i class="fas fa-chart-bar me-2"></i>Library Statistics Overview</h5>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="libraryChart" style="max-height: 400px;"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="section-books" class="content-section fade-in d-none">
+        <div class="card shadow-sm">
+            <div class="card-header bg-body-tertiary"><h5 class="mb-0">Manage Books</h5></div>
+            <div class="card-body">
+                <form th:action="@{/books/add}" method="post" class="row g-2 mb-4">
+                    <div class="col-md-4"><input type="text" name="title" class="form-control" placeholder="Book Title" required></div>
+                    <div class="col-md-3"><input type="text" name="author" class="form-control" placeholder="Author" required></div>
+                    <div class="col-md-3"><input type="text" name="isbn" class="form-control" placeholder="ISBN"></div>
+                    <div class="col-md-1"><input type="number" name="quantity" class="form-control" placeholder="Qty" value="1"></div>
+                    <div class="col-md-1"><button class="btn btn-success w-100"><i class="fas fa-plus"></i></button></div>
+                </form>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light"><tr><th>Title</th><th>Author</th><th>ISBN</th><th>Qty</th><th>Action</th></tr></thead>
+                        <tbody>
+                        <tr th:each="book : ${books}">
+                            <td th:text="${book.title}" class="fw-bold"></td>
+                            <td th:text="${book.author}"></td>
+                            <td th:text="${book.isbn}"></td>
+                            <td><span class="badge bg-primary rounded-pill" th:text="${book.quantity}"></span></td>
+                            <td>
+                                <div class="d-flex gap-2">
+                                    <button class="btn btn-sm btn-outline-info" title="View Details" data-bs-toggle="modal" th:data-bs-target="'#viewBookModal-' + ${book.id}">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-warning" title="Edit Book" data-bs-toggle="modal" th:data-bs-target="'#editBookModal-' + ${book.id}">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-danger" title="Delete Book" data-bs-toggle="modal" th:data-bs-target="'#deleteBookModal-' + ${book.id}">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </td>
+
+                            <div class="modal fade" th:id="'viewBookModal-' + ${book.id}" tabindex="-1" aria-hidden="true">
+                                <div class="modal-dialog modal-dialog-centered">
+                                    <div class="modal-content border-0 shadow-lg">
+                                        <div class="modal-header bg-primary text-white">
+                                            <h5 class="modal-title"><i class="fas fa-book-open me-2"></i>Book Details</h5>
+                                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                                        </div>
+                                        <div class="modal-body p-4">
+                                            <div class="text-center mb-4">
+                                                <i class="fas fa-book fa-4x text-muted mb-3"></i>
+                                                <h3 class="fw-bold" th:text="${book.title}">Book Title</h3>
+                                                <p class="text-muted fs-5" th:text="${book.author}">Author Name</p>
+                                            </div>
+
+                                            <ul class="list-group list-group-flush mb-4">
+                                                <li class="list-group-item d-flex justify-content-between align-items-center bg-transparent">
+                                                    <span class="text-muted"><i class="fas fa-barcode me-2"></i>ISBN</span>
+                                                    <span class="fw-bold" th:text="${book.isbn}">123456789</span>
+                                                </li>
+                                                <li class="list-group-item d-flex justify-content-between align-items-center bg-transparent">
+                                                    <span class="text-muted"><i class="fas fa-layer-group me-2"></i>Quantity Available</span>
+                                                    <span class="badge bg-primary rounded-pill fs-6" th:text="${book.quantity}">5</span>
+                                                </li>
+                                                <li class="list-group-item d-flex justify-content-between align-items-center bg-transparent">
+                                                    <span class="text-muted"><i class="fas fa-hashtag me-2"></i>System ID</span>
+                                                    <span class="text-muted" th:text="${book.id}">1</span>
+                                                </li>
+                                            </ul>
+
+                                            <div class="d-grid gap-2">
+                                                <button class="btn btn-warning fw-bold text-dark" data-bs-dismiss="modal" data-bs-toggle="modal" th:data-bs-target="'#editBookModal-' + ${book.id}">
+                                                    <i class="fas fa-edit me-2"></i>Edit this Book
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="modal fade" th:id="'editBookModal-' + ${book.id}" tabindex="-1" aria-hidden="true">
+                                <div class="modal-dialog modal-dialog-centered">
+                                    <div class="modal-content border-0 shadow-lg">
+                                        <div class="modal-header bg-warning text-dark">
+                                            <h5 class="modal-title fw-bold"><i class="fas fa-edit me-2"></i>Edit Book</h5>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                        </div>
+                                        <div class="modal-body p-4">
+                                            <form th:action="@{/books/update/{id}(id=${book.id})}" method="post">
+
+                                                <div class="mb-3">
+                                                    <label class="form-label text-muted fw-bold">Book Title</label>
+                                                    <input type="text" name="title" class="form-control" th:value="${book.title}" required>
+                                                </div>
+
+                                                <div class="mb-3">
+                                                    <label class="form-label text-muted fw-bold">Author</label>
+                                                    <input type="text" name="author" class="form-control" th:value="${book.author}" required>
+                                                </div>
+
+                                                <div class="row">
+                                                    <div class="col-md-8 mb-4">
+                                                        <label class="form-label text-muted fw-bold">ISBN</label>
+                                                        <input type="text" name="isbn" class="form-control" th:value="${book.isbn}">
+                                                    </div>
+                                                    <div class="col-md-4 mb-4">
+                                                        <label class="form-label text-muted fw-bold">Quantity</label>
+                                                        <input type="number" name="quantity" class="form-control" th:value="${book.quantity}" min="0" required>
+                                                    </div>
+                                                </div>
+
+                                                <div class="d-grid gap-2">
+                                                    <button type="submit" class="btn btn-warning fw-bold text-dark">
+                                                        <i class="fas fa-save me-2"></i>Save Changes
+                                                    </button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="modal fade" th:id="'deleteBookModal-' + ${book.id}" tabindex="-1" aria-hidden="true">
+                                <div class="modal-dialog modal-dialog-centered">
+                                    <div class="modal-content border-0 shadow-lg">
+                                        <div class="modal-header bg-danger text-white">
+                                            <h5 class="modal-title fw-bold"><i class="fas fa-exclamation-triangle me-2"></i>Confirm Deletion</h5>
+                                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                                        </div>
+                                        <div class="modal-body p-4 text-center">
+                                            <i class="fas fa-trash-alt fa-4x text-danger mb-3 opacity-75"></i>
+                                            <h4 class="fw-bold mb-3">Are you absolutely sure?</h4>
+                                            <p class="text-muted fs-5 mb-1">You are about to delete:</p>
+                                            <p class="fw-bold text-body fs-4" th:text="${book.title}">Book Title</p>
+                                            <p class="text-danger small mt-3 border border-danger rounded bg-danger-subtle p-2">
+                                                <i class="fas fa-info-circle me-1"></i> This action cannot be undone.
+                                            </p>
+
+                                            <div class="d-flex gap-2 mt-4">
+                                                <button type="button" class="btn btn-secondary w-50 fw-bold" data-bs-dismiss="modal">Cancel</button>
+                                                <a th:href="@{/books/delete/{id}(id=${book.id})}" class="btn btn-danger w-50 fw-bold">
+                                                    <i class="fas fa-trash me-2"></i>Yes, Delete it
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="section-members" class="content-section fade-in d-none">
+        <div class="card shadow-sm">
+            <div class="card-header bg-body-tertiary"><h5 class="mb-0">Member Management</h5></div>
+            <div class="card-body">
+
+                <form th:action="@{/members/add}" method="post" class="input-group mb-4">
+                    <input type="text" name="fullName" class="form-control" placeholder="Full Name" required>
+                    <select name="gender" class="form-select" style="max-width: 130px;" required>
+                        <option value="" disabled selected>Gender</option>
+                        <option value="M">Male (M)</option>
+                        <option value="F">Female (F)</option>
+                    </select>
+                    <select name="type" class="form-select" style="max-width: 150px;">
+                        <option value="STUDENT">Student</option>
+                        <option value="STAFF">Staff</option>
+                    </select>
+                    <button class="btn btn-primary"><i class="fas fa-user-plus me-2"></i> Add</button>
+                </form>
+
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light"><tr><th>Name</th><th>Gender</th><th>Type</th><th>Status</th><th>Action</th></tr></thead>
+                        <tbody>
+                        <tr th:each="member : ${members}">
+                            <td th:text="${member.fullName}" class="fw-bold"></td>
+                            <td class="text-muted fw-bold" th:text="${member.gender}"></td>
+
+                            <td><span class="badge bg-secondary" th:text="${member.type}"></span></td>
+                            <td><span class="badge bg-success-subtle text-success border border-success">Active</span></td>
+                            <td>
+                                <div class="d-flex gap-2">
+                                    <button class="btn btn-sm btn-outline-info" title="View Profile" data-bs-toggle="modal" th:data-bs-target="'#viewMemberModal-' + ${member.id}">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-warning" title="Edit Member" data-bs-toggle="modal" th:data-bs-target="'#editMemberModal-' + ${member.id}">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-danger" title="Delete Member" data-bs-toggle="modal" th:data-bs-target="'#deleteMemberModal-' + ${member.id}">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </td>
+
+                            <div class="modal fade" th:id="'viewMemberModal-' + ${member.id}" tabindex="-1" aria-hidden="true">
+                                <div class="modal-dialog modal-dialog-centered">
+                                    <div class="modal-content border-0 shadow-lg">
+                                        <div class="modal-header bg-info text-dark">
+                                            <h5 class="modal-title fw-bold"><i class="fas fa-id-card me-2"></i>Member Profile</h5>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                        </div>
+                                        <div class="modal-body p-4">
+                                            <div class="text-center mb-4">
+                                                <div class="avatar-circle mx-auto mb-3 bg-info text-dark" style="width: 80px; height: 80px; font-size: 32px; box-shadow: 0 5px 15px rgba(0,0,0,0.2);">
+                                                    <span th:text="${#strings.substring(member.fullName,0,1)}">M</span>
+                                                </div>
+                                                <h3 class="fw-bold" th:text="${member.fullName}">Full Name</h3>
+                                                <span class="badge bg-secondary fs-6 px-3 py-2" th:text="${member.type}">Type</span>
+                                            </div>
+
+                                            <ul class="list-group list-group-flush mb-4">
+                                                <li class="list-group-item d-flex justify-content-between align-items-center bg-transparent">
+                                                    <span class="text-muted"><i class="fas fa-hashtag me-2"></i>Member ID</span>
+                                                    <span class="fw-bold" th:text="${member.id}">1</span>
+                                                </li>
+                                                <li class="list-group-item d-flex justify-content-between align-items-center bg-transparent">
+                                                    <span class="text-muted"><i class="fas fa-venus-mars me-2"></i>Gender</span>
+                                                    <span class="fw-bold" th:text="${member.gender == 'M' ? 'Male' : (member.gender == 'F' ? 'Female' : 'Unknown')}">M/F</span>
+                                                </li>
+                                                <li class="list-group-item d-flex justify-content-between align-items-center bg-transparent">
+                                                    <span class="text-muted"><i class="fas fa-check-circle me-2"></i>Status</span>
+                                                    <span class="badge bg-success">Active Account</span>
+                                                </li>
+                                            </ul>
+
+                                            <div class="d-grid gap-2">
+                                                <button class="btn btn-warning fw-bold text-dark" data-bs-dismiss="modal" data-bs-toggle="modal" th:data-bs-target="'#editMemberModal-' + ${member.id}">
+                                                    <i class="fas fa-edit me-2"></i>Edit Member Details
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="modal fade" th:id="'editMemberModal-' + ${member.id}" tabindex="-1" aria-hidden="true">
+                                <div class="modal-dialog modal-dialog-centered">
+                                    <div class="modal-content border-0 shadow-lg">
+                                        <div class="modal-header bg-warning text-dark">
+                                            <h5 class="modal-title fw-bold"><i class="fas fa-user-edit me-2"></i>Edit Member</h5>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                        </div>
+                                        <div class="modal-body p-4">
+                                            <form th:action="@{/members/update/{id}(id=${member.id})}" method="post">
+                                                <div class="mb-3">
+                                                    <label class="form-label text-muted fw-bold">Full Name</label>
+                                                    <input type="text" name="fullName" class="form-control" th:value="${member.fullName}" required>
+                                                </div>
+
+                                                <div class="row mb-4">
+                                                    <div class="col-md-6">
+                                                        <label class="form-label text-muted fw-bold">Gender</label>
+                                                        <select name="gender" class="form-select" required>
+                                                            <option value="M" th:selected="${member.gender == 'M'}">Male (M)</option>
+                                                            <option value="F" th:selected="${member.gender == 'F'}">Female (F)</option>
+                                                        </select>
+                                                    </div>
+                                                    <div class="col-md-6">
+                                                        <label class="form-label text-muted fw-bold">Member Type</label>
+                                                        <select name="type" class="form-select">
+                                                            <option value="STUDENT" th:selected="${member.type == 'STUDENT'}">Student</option>
+                                                            <option value="STAFF" th:selected="${member.type == 'STAFF'}">Staff</option>
+                                                        </select>
+                                                    </div>
+                                                </div>
+
+                                                <div class="d-grid gap-2">
+                                                    <button type="submit" class="btn btn-warning fw-bold text-dark">
+                                                        <i class="fas fa-save me-2"></i>Save Changes
+                                                    </button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="modal fade" th:id="'deleteMemberModal-' + ${member.id}" tabindex="-1" aria-hidden="true">
+                                <div class="modal-dialog modal-dialog-centered">
+                                    <div class="modal-content border-0 shadow-lg">
+                                        <div class="modal-header bg-danger text-white">
+                                            <h5 class="modal-title fw-bold"><i class="fas fa-exclamation-triangle me-2"></i>Confirm Deletion</h5>
+                                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                                        </div>
+                                        <div class="modal-body p-4 text-center">
+                                            <i class="fas fa-user-times fa-4x text-danger mb-3 opacity-75"></i>
+                                            <h4 class="fw-bold mb-3">Are you absolutely sure?</h4>
+                                            <p class="text-muted fs-5 mb-1">You are about to delete member:</p>
+                                            <p class="fw-bold text-body fs-4" th:text="${member.fullName}">Full Name</p>
+                                            <p class="text-danger small mt-3 border border-danger rounded bg-danger-subtle p-2">
+                                                <i class="fas fa-info-circle me-1"></i> This action cannot be undone.
+                                            </p>
+                                            <div class="d-flex gap-2 mt-4">
+                                                <button type="button" class="btn btn-secondary w-50 fw-bold" data-bs-dismiss="modal">Cancel</button>
+                                                <a th:href="@{/members/delete/{id}(id=${member.id})}" class="btn btn-danger w-50 fw-bold">
+                                                    <i class="fas fa-trash me-2"></i>Yes, Delete
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="section-issue" class="content-section fade-in d-none">
+        <div class="card shadow-sm" style="max-width: 600px; margin: auto;">
+            <div class="card-header bg-warning-subtle text-warning-emphasis"><h5 class="mb-0"><i class="fas fa-hand-holding me-2"></i>Issue a Book</h5></div>
+            <div class="card-body">
+                <form th:action="@{/issue}" method="post" class="d-grid gap-3">
+                    <div>
+                        <label class="form-label fw-bold">Select Book</label>
+                        <select name="bookId" class="form-select">
+                            <option th:each="book : ${books}" th:value="${book.id}" th:text="${book.title} + ' (Available: ' + ${book.quantity} + ')'"></option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label fw-bold">Select Member</label>
+                        <select name="memberId" class="form-select">
+                            <option th:each="m : ${members}" th:value="${m.id}" th:text="${m.fullName}"></option>
+                        </select>
+                    </div>
+                    <button class="btn btn-warning w-100 mt-2 fw-bold">Confirm Issue</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="section-history" class="content-section fade-in d-none">
+        <div class="card shadow-sm">
+            <div class="card-header bg-body-tertiary d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Transaction History</h5>
+                <a th:href="@{/history/export}" class="btn btn-sm btn-success fw-bold">
+                    <i class="fas fa-file-excel me-1"></i> Export to Excel
+                </a>
+            </div>
+
+            <div class="card-body p-0">
+                <table class="table table-hover mb-0 align-middle">
+                    <thead class="table-dark">
+                    <tr>
+                        <th>Member</th>
+                        <th>Book</th>
+                        <th>Start Date & Time</th>
+                        <th>End Date & Time</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="trans : ${transactions}">
+                        <td th:text="${trans.member.fullName}" class="fw-bold"></td>
+                        <td th:text="${trans.book.title}"></td>
+
+                        <td>
+                            <span class="badge bg-secondary bg-opacity-10 text-secondary border" th:text="${#temporals.format(trans.borrowDate, 'MMM dd, yyyy HH:mm')}"></span>
+                        </td>
+
+                        <td>
+                            <span th:if="${trans.returnDate != null}" class="badge bg-primary bg-opacity-10 text-primary border" th:text="${#temporals.format(trans.returnDate, 'MMM dd, yyyy HH:mm')}"></span>
+                            <span th:if="${trans.returnDate == null}" class="text-muted fw-bold">-</span>
+                        </td>
+
+                        <td><span th:text="${trans.status}" th:class="${trans.status == 'RETURNED' ? 'badge bg-success' : 'badge bg-warning text-dark'}"></span></td>
+                        <td>
+                            <a th:if="${trans.status != 'RETURNED'}" th:href="@{/return/{id}(id=${trans.id})}" class="btn btn-sm btn-outline-primary">
+                                <i class="fas fa-undo me-1"></i> Return
+                            </a>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div class="modal fade" id="adminProfileModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header border-0">
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center pb-5">
+                <div class="avatar-circle mx-auto mb-4" style="width: 80px; height: 80px; font-size: 32px; box-shadow: 0 5px 15px rgba(0,0,0,0.2);">
+                    A
+                </div>
+                <h3 class="fw-bold" th:text="${username}">Admin</h3>
+                <span class="badge bg-primary rounded-pill mb-4 px-3">System Administrator</span>
+
+                <div class="card border-0 bg-body-tertiary text-start mx-4">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="bg-primary bg-opacity-10 p-2 rounded me-3 text-primary"><i class="fas fa-envelope"></i></div>
+                            <div>
+                                <small class="text-muted d-block">Email Address</small>
+                                <span class="fw-bold">admin@library.os</span>
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="bg-primary bg-opacity-10 p-2 rounded me-3 text-primary"><i class="fas fa-id-badge"></i></div>
+                            <div>
+                                <small class="text-muted d-block">Admin ID</small>
+                                <span class="fw-bold">#ADM-001</span>
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-center">
+                            <div class="bg-primary bg-opacity-10 p-2 rounded me-3 text-primary"><i class="fas fa-calendar-check"></i></div>
+                            <div>
+                                <small class="text-muted d-block">Last Login</small>
+                                <span class="fw-bold">Just Now</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script th:inline="javascript">
+    // --- Section Switching ---
+    function showSection(sectionId) {
+        document.querySelectorAll('.content-section').forEach(el => el.classList.add('d-none'));
+        document.querySelectorAll('.sidebar a').forEach(el => el.classList.remove('active'));
+        document.getElementById('section-' + sectionId).classList.remove('d-none');
+        document.getElementById('link-' + sectionId).classList.add('active');
+        const titles = {'overview': 'Dashboard Overview', 'books': 'Book Management', 'members': 'Members List', 'issue': 'Issue Desk', 'history': 'Transaction Logs'};
+        document.getElementById('page-title').innerText = titles[sectionId];
+    }
+
+    // --- Theme Logic ---
+    function toggleTheme() {
+        const currentTheme = document.documentElement.getAttribute('data-bs-theme');
+        const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-bs-theme', newTheme);
+        localStorage.setItem('theme', newTheme);
+        updateIcon(newTheme);
+    }
+    function updateIcon(theme) {
+        const icon = document.getElementById('themeIcon');
+        icon.className = theme === 'dark' ? 'fas fa-moon' : 'fas fa-sun';
+    }
+    const savedTheme = localStorage.getItem('theme') || 'dark';
+    document.documentElement.setAttribute('data-bs-theme', savedTheme);
+    updateIcon(savedTheme);
+
+    // --- Chart.js Logic ---
+    document.addEventListener("DOMContentLoaded", function() {
+        /*<![CDATA[*/
+        var totalBooks = /*[[${totalBooks}]]*/ 0;
+        var activeMembers = /*[[${activeMembers}]]*/ 0;
+        var activeIssues = /*[[${activeIssues}]]*/ 0;
+        /*]]>*/
+
+        var ctx = document.getElementById('libraryChart').getContext('2d');
+        var libraryChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['Total Books', 'Active Members', 'Issued Books'],
+                datasets: [{
+                    label: 'Count',
+                    data: [totalBooks, activeMembers, activeIssues],
+                    backgroundColor: [
+                        'rgba(13, 110, 253, 0.7)',
+                        'rgba(25, 135, 84, 0.7)',
+                        'rgba(255, 193, 7, 0.7)'
+                    ],
+                    borderColor: [
+                        'rgba(13, 110, 253, 1)',
+                        'rgba(25, 135, 84, 1)',
+                        'rgba(255, 193, 7, 1)'
+                    ],
+                    borderWidth: 1,
+                    borderRadius: 5
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            stepSize: 1
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                }
+            }
+        });
+    });
+</script>
+
+</body>
+</html>
