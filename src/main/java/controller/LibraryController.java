@@ -26,6 +26,11 @@ public class LibraryController {
 
     // --- Login & Registration ---
 
+    @GetMapping("/")
+    public String home() {
+        return "redirect:/dashboard";
+    }
+
     @GetMapping("/login")
     public String showLoginPage() {
         return "login";
